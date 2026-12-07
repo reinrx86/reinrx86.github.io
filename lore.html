@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -26,55 +27,32 @@
       max-width: 100%;
       height: auto;
     }
-
-    #estado {
-      text-align: center;
-      color: #aaa;
-    }
   </style>
 </head>
 
 <body>
-  <main id="lore">
-    <p id="estado">Cargando archivo de lore...</p>
-  </main>
+  <main id="lore"></main>
 
   <script>
-    const url =
-      "https://docs.google.com/document/d/e/2PACX-1vTccf45FVmRVyZqoVdaPuJ7B9elSBJFWZM142FQK9GjmDSGUk6o3gvLcIlL4ZZDmW4-2_8ANj6fRXgf/pub";
+    const url = "https://docs.google.com/document/d/e/2PACX-1vTccf45FVmRVyZqoVdaPuJ7B9elSBJFWZM142FQK9GjmDSGUk6o3gvLcIlL4ZZDmW4-2_8ANj6fRXgf/pub";
 
-    async function cargarLore() {
-      const contenedor = document.getElementById("lore");
-
-      try {
-        const respuesta = await fetch(url);
-
-        if (!respuesta.ok) {
-          throw new Error("Google Docs respondió: " + respuesta.status);
-        }
-
-        const html = await respuesta.text();
-        const documento = new DOMParser().parseFromString(
-          html, "text/html"
-        );
-
-        const contenido =
-          documento.querySelector(".doc-content") ||
-          documento.body;
-
-        contenedor.innerHTML = contenido.innerHTML;
-
-      } catch (error) {
-        contenedor.textContent =
-          "No se pudo cargar el documento: " + error.message;
-        console.error(error);
-      }
-    }
-
-    cargarLore();
+    fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error("Error HTTP: " + response.status);
+        return response.text();
+      })
+      .then(html => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const contenido = doc.querySelector(".doc-content") || doc.body;
+        document.getElementById("lore").innerHTML = contenido.innerHTML;
+      })
+      .catch(error => {
+        console.error("No se pudo obtener el lore:", error);
+      });
   </script>
 </body>
 </html>
+
 
 
 
