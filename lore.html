@@ -1,84 +1,81 @@
 
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lore</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archivo de Lore</title>
 
-<style>
-.lore-document {
-  width: 100%;
-  max-width: 1000px;
-  margin: 20px auto;
-  padding: 20px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #111;
+      color: #eee;
+      font-family: Arial, sans-serif;
+    }
 
-#lore-content p {
-  margin-bottom: 16px;
-  white-space: pre-wrap;
-}
+    #lore {
+      max-width: 1000px;
+      margin: auto;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
 
-#lore-status {
-  opacity: 0.7;
-}
-</style>
+    #lore img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    #estado {
+      text-align: center;
+      color: #aaa;
+    }
+  </style>
 </head>
 
 <body>
+  <main id="lore">
+    <p id="estado">Cargando archivo de lore...</p>
+  </main>
 
-<section class="lore-document">
-  <h1 id="lore-title">Archivo de Lore</h1>
-  <p id="lore-status">Cargando documento...</p>
-  <article id="lore-content"></article>
-</section>
+  <script>
+    const url =
+      "https://docs.google.com/document/d/e/2PACX-1vTccf45FVmRVyZqoVdaPuJ7B9elSBJFWZM142FQK9GjmDSGUk6o3gvLcIlL4ZZDmW4-2_8ANj6fRXgf/pub";
 
-<script>
-(async function () {
-  const documentId =
-    "15Bt2p2fMIre6UFmpybhWtu4qtowmQD0_lPdfXdUklwE";
+    async function cargarLore() {
+      const contenedor = document.getElementById("lore");
 
-  const url =
-    `https://docs.google.com/document/d/${documentId}/export?format=txt`;
+      try {
+        const respuesta = await fetch(url);
 
-  const status = document.getElementById("lore-status");
-  const content = document.getElementById("lore-content");
+        if (!respuesta.ok) {
+          throw new Error("Google Docs respondió: " + respuesta.status);
+        }
 
-  try {
-    const response = await fetch(url);
+        const html = await respuesta.text();
+        const documento = new DOMParser().parseFromString(
+          html, "text/html"
+        );
 
-    if (!response.ok) {
-      throw new Error("Google respondió: " + response.status);
+        const contenido =
+          documento.querySelector(".doc-content") ||
+          documento.body;
+
+        contenedor.innerHTML = contenido.innerHTML;
+
+      } catch (error) {
+        contenedor.textContent =
+          "No se pudo cargar el documento: " + error.message;
+        console.error(error);
+      }
     }
 
-    const text = await response.text();
-
-    if (!text.trim()) {
-      throw new Error("El documento está vacío.");
-    }
-
-    status.remove();
-
-    text.split(/\n{2,}/).forEach(paragraph => {
-      const p = document.createElement("p");
-      p.textContent = paragraph;
-      content.appendChild(p);
-    });
-
-  } catch (error) {
-    status.textContent =
-      "No se pudo obtener el documento directamente. " +
-      "Es posible que Google esté bloqueando la solicitud.";
-
-    console.error(error);
-  }
-})();
-</script>
-
+    cargarLore();
+  </script>
 </body>
 </html>
+
+
 
 
