@@ -1,105 +1,84 @@
-<!doctype html>
+
+
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Archivo de Lore</title>
-  <style>
-    .lore-document {
-      width: min(100% - 32px, 1000px);
-      margin: 24px auto;
-      color: inherit;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lore</title>
 
-    .lore-document h1 {
-      margin-bottom: 0.25rem;
-    }
+<style>
+.lore-document {
+  width: 100%;
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 20px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
 
-    .lore-document .lore-meta {
-      opacity: 0.7;
-      font-size: 0.9rem;
-      margin-bottom: 1.5rem;
-    }
+#lore-content p {
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+}
 
-    #lore-content p {
-      margin: 0 0 1rem;
-      white-space: pre-wrap;
-    }
-
-    #lore-status {
-      opacity: 0.75;
-    }
-  </style>
+#lore-status {
+  opacity: 0.7;
+}
+</style>
 </head>
+
 <body>
 
-  <main class="lore-document">
-    <h1 id="lore-title">Archivo de Lore</h1>
-    <div id="lore-meta" class="lore-meta"></div>
-    <article id="lore-content">
-      <p id="lore-status">Cargando documento...</p>
-    </article>
-  </main>
+<section class="lore-document">
+  <h1 id="lore-title">Archivo de Lore</h1>
+  <p id="lore-status">Cargando documento...</p>
+  <article id="lore-content"></article>
+</section>
 
-  <script>
-    // Pega aquí la URL /exec de tu implementación de Google Apps Script.
-    const GOOGLE_SCRIPT_URL = "PEGA_AQUI_LA_URL_WEB_APP";
+<script>
+(async function () {
+  const documentId =
+    "15Bt2p2fMIre6UFmpybhWtu4qtowmQD0_lPdfXdUklwE";
 
-    const titleElement = document.getElementById("lore-title");
-    const metaElement = document.getElementById("lore-meta");
-    const contentElement = document.getElementById("lore-content");
+  const url =
+    `https://docs.google.com/document/d/${documentId}/export?format=txt`;
 
-    function mostrarError(message) {
-      contentElement.replaceChildren();
+  const status = document.getElementById("lore-status");
+  const content = document.getElementById("lore-content");
+
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Google respondió: " + response.status);
+    }
+
+    const text = await response.text();
+
+    if (!text.trim()) {
+      throw new Error("El documento está vacío.");
+    }
+
+    status.remove();
+
+    text.split(/\n{2,}/).forEach(paragraph => {
       const p = document.createElement("p");
-      p.textContent = message;
-      contentElement.appendChild(p);
-    }
+      p.textContent = paragraph;
+      content.appendChild(p);
+    });
 
-    // Apps Script responde mediante JSONP para evitar el bloqueo CORS
-    // que puede ocurrir al usar fetch() entre GitHub Pages y Google.
-    function loreCallback(data) {
-      if (!data || !data.ok) {
-        mostrarError("No se pudo leer el documento. Revisa el acceso y la implementación.");
-        console.error("Respuesta de Google Apps Script:", data);
-        return;
-      }
+  } catch (error) {
+    status.textContent =
+      "No se pudo obtener el documento directamente. " +
+      "Es posible que Google esté bloqueando la solicitud.";
 
-      titleElement.textContent = data.title || "Archivo de Lore";
-      metaElement.textContent = data.updatedAt
-        ? "Última consulta: " + new Date(data.updatedAt).toLocaleString("es-CL")
-        : "";
-
-      contentElement.replaceChildren();
-
-      // Conserva los saltos de párrafo y muestra el texto como HTML seguro.
-      const blocks = String(data.text || "").split(/\n{2,}/);
-      for (const block of blocks) {
-        const p = document.createElement("p");
-        p.textContent = block;
-        contentElement.appendChild(p);
-      }
-    }
-
-    (function cargarLore() {
-      if (GOOGLE_SCRIPT_URL === "PEGA_AQUI_LA_URL_WEB_APP") {
-        mostrarError("Falta configurar la URL de la aplicación web de Google Apps Script.");
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.src = GOOGLE_SCRIPT_URL
-        + (GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?")
-        + "callback=loreCallback&t=" + Date.now();
-      script.onerror = function () {
-        mostrarError("No se pudo conectar con Google Apps Script.");
-      };
-      document.head.appendChild(script);
-    })();
-  </script>
+    console.error(error);
+  }
+})();
+</script>
 
 </body>
 </html>
+
 
