@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <title>Libro digital</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Convierte archivos .docx en HTML en el navegador -->
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <!-- Motor de animación de páginas -->
+  <script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="toolbar">
+      <div>
+        <p class="eyebrow">LECTURA DIGITAL</p>
+        <h1 id="book-heading">Mi libro</h1>
+      </div>
+      <div class="tools">
+        <label class="file-button" for="docx-file">Abrir Word (.docx)</label>
+        <input id="docx-file" type="file" accept=".docx">
+        <button id="fullscreen-button" type="button">Pantalla completa</button>
+      </div>
+    </header>
+
+    <section class="instructions" id="instructions">
+      Selecciona un archivo <strong>.docx</strong> para generar el libro. La portada se crea por separado y el contenido del Word comienza en la página 1.
+    </section>
+
+    <section class="reader" aria-label="Libro animado">
+      <div class="book-shell">
+        <div id="book" class="book"></div>
+      </div>
+      <nav class="navigation" aria-label="Controles del libro">
+        <button id="previous-button" type="button" disabled>← Anterior</button>
+        <span id="page-counter">Portada</span>
+        <button id="next-button" type="button" disabled>Siguiente →</button>
+      </nav>
+    </section>
+
+    <details class="drive-panel">
+      <summary>Vista del documento publicado en Google Drive (opcional)</summary>
+      <p>Este visor permite mostrar el documento publicado, pero Google lo mantiene dentro de un iframe aislado. Para convertirlo en hojas animadas, carga también el archivo .docx usando el botón superior.</p>
+      <div class="drive-controls">
+        <input id="drive-url" type="url" placeholder="Pega aquí la URL publicada de Google Docs">
+        <button id="load-drive" type="button">Cargar vista de Drive</button>
+      </div>
+      <iframe id="drive-frame" title="Documento de Google Drive" loading="lazy"></iframe>
+    </details>
+
+    <footer>El archivo Word se procesa localmente en tu navegador; no se envía a un servidor.</footer>
+  </main>
+</body>
+</html>
