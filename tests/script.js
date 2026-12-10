@@ -1,5 +1,3 @@
-
-
 (() => {
   const DOCUMENT_URL =
     "https://docs.google.com/document/d/e/2PACX-1vRrzK2ezUBrjyBwexa5CJIve92M-L-BjfQTCTRsXkEHQ3mnjMHB4rkqqH-z_0HquCigasNe7I7zuPTX/pub";
@@ -16,6 +14,9 @@
   const PAGE_WIDTH = 430;
   const PAGE_HEIGHT = 557;
 
+  const CONTENT_WIDTH = 350.4;
+  const CONTENT_HEIGHT = 497.2;
+
   function updateControls() {
     if (!pageFlip) return;
 
@@ -26,18 +27,6 @@
     nextButton.disabled = current >= total - 1;
 
     counter.textContent = `Página ${current + 1} de ${total}`;
-  }
-
-  function createPage(content, number) {
-    const page = document.createElement("div");
-    page.className = "page";
-
-    const inner = document.createElement("div");
-    inner.className = "page-content";
-    inner.innerHTML = content;
-
-    page.appendChild(inner);
-    return page;
   }
 
   function isRealPageBreak(element) {
@@ -60,7 +49,7 @@
     const parser = new DOMParser();
     const sourceDocument = parser.parseFromString(html, "text/html");
 
-    // Conservamos los estilos originales de Google Docs.
+    // Copiamos los estilos originales publicados por Google Docs.
     sourceDocument.querySelectorAll("style").forEach(style => {
       const copy = document.createElement("style");
       copy.textContent = style.textContent;
@@ -87,7 +76,6 @@
     }
 
     [...source.children].forEach(element => {
-      // Salto de página que ocupa un elemento independiente.
       if (isRealPageBreak(element)) {
         finishPage();
         return;
@@ -95,8 +83,6 @@
 
       const clone = element.cloneNode(true);
 
-      // Google Docs también puede colocar el salto dentro de un título
-      // o párrafo. En ese caso, terminamos la página después de ese bloque.
       const internalBreaks = [
         ...clone.querySelectorAll("hr")
       ].filter(isRealPageBreak);
@@ -119,6 +105,57 @@
     return pages;
   }
 
+  function createPage(content) {
+    const page = document.createElement("div");
+    page.className = "page";
+
+    const pageContent = document.createElement("div");
+    pageContent.className = "page-content";
+
+    const fit = document.createElement("div");
+    fit.className = "page-fit";
+
+    const fitContent = document.createElement("div");
+    fitContent.className = "page-fit-content";
+    fitContent.innerHTML = content;
+
+    fit.appendChild(fitContent);
+    pageContent.appendChild(fit);
+    page.appendChild(pageContent);
+
+    return page;
+  }
+
+  function fitPage(page) {
+    const fit = page.querySelector(".page-fit");
+    const content = page.querySelector(".page-fit-content");
+
+    if (!fit || !content) return;
+
+    // Restablecemos la escala antes de medir.
+    fit.style.transform = "scale(1)";
+
+    const contentWidth = Math.max(
+      content.scrollWidth,
+      content.offsetWidth,
+      1
+    );
+
+    const contentHeight = Math.max(
+      content.scrollHeight,
+      content.offsetHeight,
+      1
+    );
+
+    // Escalamos uniformemente para que todo el contenido quepa
+    // dentro del área útil de la hoja.
+    const scaleX = CONTENT_WIDTH / contentWidth;
+    const scaleY = CONTENT_HEIGHT / contentHeight;
+    const scale = Math.min(1, scaleX, scaleY);
+
+    fit.style.transform = `scale(${scale})`;
+  }
+
   function renderBook(pages) {
     if (pageFlip) {
       pageFlip.destroy();
@@ -127,8 +164,10 @@
 
     bookElement.innerHTML = "";
 
-    pages.forEach((html, index) => {
-      bookElement.appendChild(createPage(html, index + 1));
+    pages.forEach(content => {
+      const page = createPage(content);
+      bookElement.appendChild(page);
+      fitPage(page);
     });
 
     pageFlip = new St.PageFlip(bookElement, {
@@ -183,8 +222,6 @@
         throw new Error("No se encontraron páginas en el documento.");
       }
 
-      // Importante: no volvemos a paginar por altura.
-      // Cada fragmento corresponde a una página delimitada por Google Docs.
       renderBook(pages);
 
       status.textContent =
@@ -194,12 +231,13 @@
       console.error(error);
 
       status.textContent =
-        "No se pudo procesar el documento. Revisa la consola para ver el error.";
+        "No se pudo procesar el documento. Revisa la consola.";
 
       const fallback = document.createElement("iframe");
       fallback.src = DOCUMENT_URL + "?embedded=true";
       fallback.title = "Documento original de Noverion";
       fallback.className = "document-fallback";
+
       fallback.style.width = "min(90vw, 800px)";
       fallback.style.height = "75vh";
       fallback.style.border = "1px solid #555";
