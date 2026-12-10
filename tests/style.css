@@ -4,10 +4,9 @@
 }
 
 :root {
-  /* Papel Carta: 21,59 × 27,94 cm a 96 DPI */
+  /* Proporciones de papel Carta */
   --book-width: 816px;
   --book-height: 1056px;
-
   --paper-color: #ffffff;
 }
 
@@ -28,7 +27,7 @@ body {
 .app {
   width: 100%;
   min-height: 100vh;
-  padding: 25px 15px;
+  padding: 12px 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -40,7 +39,7 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
 }
 
 .toolbar h1 {
@@ -86,12 +85,13 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 15px;
+  margin-top: 5px;
 }
 
 .book-shell {
   width: 100%;
-  min-height: 400px;
+  height: min(68vh, 650px);
+  min-height: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -102,7 +102,6 @@ button:disabled {
   margin: auto;
 }
 
-/* Cada hoja conserva la proporción del papel Carta. */
 .page {
   width: var(--book-width);
   height: var(--book-height);
@@ -111,7 +110,6 @@ button:disabled {
   overflow: hidden;
 }
 
-/* No imponer fuentes, tamaños ni márgenes al contenido de Google. */
 .page-content {
   width: 100%;
   height: 100%;
@@ -122,7 +120,6 @@ button:disabled {
   color: #000;
 }
 
-/* Las imágenes deben respetar el ancho disponible. */
 .page-content img {
   max-width: 100%;
   height: auto;
@@ -134,12 +131,12 @@ button:disabled {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-top: 25px;
+  margin-top: 12px;
   font: 13px Arial, sans-serif;
 }
 
 footer {
-  margin-top: 35px;
+  margin-top: 15px;
   color: #777;
   font: 11px Arial, sans-serif;
   text-align: center;
@@ -148,19 +145,32 @@ footer {
 .reader:fullscreen {
   background: #111;
   justify-content: center;
-  padding: 20px;
+  padding: 10px;
 }
 
 .reader:fullscreen .book-shell {
   flex: 1;
+  height: auto;
+  min-height: 0;
 }
 
-/* En pantallas pequeñas se reduce el libro visualmente,
-   sin modificar la composición interna de sus páginas. */
+/* Pantallas pequeñas */
 @media (max-width: 600px) {
+  .app {
+    padding: 8px;
+  }
+
   .toolbar {
     flex-direction: column;
     text-align: center;
+  }
+
+  .book-shell {
+    height: 60vh;
+  }
+
+  .navigation {
+    margin-top: 10px;
   }
 
   .navigation button {
@@ -168,4 +178,3 @@ footer {
     font-size: 12px;
   }
 }
-
