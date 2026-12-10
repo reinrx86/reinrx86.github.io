@@ -11,6 +11,7 @@
 
   let pageFlip = null;
 
+  // Una página individual, no el libro abierto.
   const PAGE_WIDTH = 430;
   const PAGE_HEIGHT = 557;
 
@@ -49,7 +50,6 @@
     const parser = new DOMParser();
     const sourceDocument = parser.parseFromString(html, "text/html");
 
-    // Copiamos los estilos originales publicados por Google Docs.
     sourceDocument.querySelectorAll("style").forEach(style => {
       const copy = document.createElement("style");
       copy.textContent = style.textContent;
@@ -68,9 +68,7 @@
     function finishPage() {
       const content = current.innerHTML.trim();
 
-      if (content) {
-        pages.push(content);
-      }
+      if (content) pages.push(content);
 
       current = document.createElement("div");
     }
@@ -101,7 +99,6 @@
     });
 
     finishPage();
-
     return pages;
   }
 
@@ -132,26 +129,16 @@
 
     if (!fit || !content) return;
 
-    // Restablecemos la escala antes de medir.
     fit.style.transform = "scale(1)";
 
-    const contentWidth = Math.max(
-      content.scrollWidth,
-      content.offsetWidth,
-      1
-    );
+    const width = Math.max(content.scrollWidth, 1);
+    const height = Math.max(content.scrollHeight, 1);
 
-    const contentHeight = Math.max(
-      content.scrollHeight,
-      content.offsetHeight,
-      1
+    const scale = Math.min(
+      1,
+      CONTENT_WIDTH / width,
+      CONTENT_HEIGHT / height
     );
-
-    // Escalamos uniformemente para que todo el contenido quepa
-    // dentro del área útil de la hoja.
-    const scaleX = CONTENT_WIDTH / contentWidth;
-    const scaleY = CONTENT_HEIGHT / contentHeight;
-    const scale = Math.min(1, scaleX, scaleY);
 
     fit.style.transform = `scale(${scale})`;
   }
@@ -173,18 +160,14 @@
     pageFlip = new St.PageFlip(bookElement, {
       width: PAGE_WIDTH,
       height: PAGE_HEIGHT,
-      size: "stretch",
-      minWidth: 280,
-      maxWidth: 860,
-      minHeight: 360,
-      maxHeight: 1114,
+      size: "fixed",
       showCover: true,
       usePortrait: true,
       drawShadow: true,
       flippingTime: 850,
       maxShadowOpacity: 0.4,
       mobileScrollSupport: false,
-      autoSize: true
+      autoSize: false
     });
 
     pageFlip.loadFromHTML(
@@ -236,8 +219,6 @@
       const fallback = document.createElement("iframe");
       fallback.src = DOCUMENT_URL + "?embedded=true";
       fallback.title = "Documento original de Noverion";
-      fallback.className = "document-fallback";
-
       fallback.style.width = "min(90vw, 800px)";
       fallback.style.height = "75vh";
       fallback.style.border = "1px solid #555";
