@@ -1,57 +1,38 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171717">
-  <title>Planeta Noverion — Libro digital</title>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planeta NOVERION</title>
   <link rel="stylesheet" href="style.css">
-
-  <script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
-  <script defer src="script.js"></script>
+  <script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
-
 <body>
   <main class="app">
     <header class="toolbar">
       <div>
-        <p class="eyebrow">ARCHIVO DIGITAL</p>
-        <h1 id="book-heading">Planeta Noverion</h1>
+        <p class="eyebrow">ARCHIVO DE NO﻿VERION</p>
+        <h1>Planeta NOVERION</h1>
       </div>
-
-      <button id="fullscreen-button" type="button">
-        Pantalla completa
-      </button>
+      <button id="fullscreen-button">Pantalla completa</button>
     </header>
 
-    <p id="status" class="status">
-      Conectando con el documento publicado...
-    </p>
+    <p id="status" class="status">Preparando documento...</p>
 
-    <section class="reader" aria-label="Libro animado">
+    <section class="reader">
       <div class="book-shell">
         <div id="book" class="book"></div>
       </div>
 
       <nav class="navigation">
-        <button id="previous-button" type="button" disabled>
-          ← Anterior
-        </button>
-
+        <button id="previous-button" disabled>Anterior</button>
         <span id="page-counter">Cargando...</span>
-
-        <button id="next-button" type="button" disabled>
-          Siguiente →
-        </button>
+        <button id="next-button" disabled>Siguiente</button>
       </nav>
     </section>
 
-    <footer>
-      Documento fuente: Google Docs publicado en la web.
-    </footer>
+    <footer>Planeta NOVERION · Archivo documental</footer>
   </main>
 </body>
 </html>
-
