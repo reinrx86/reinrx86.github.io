@@ -3,9 +3,7 @@
 }
 
 :root {
-  --paper-color: #ffffff;
-  --page-width: 430px;
-  --page-height: 557px;
+  --paper-color: #fff;
 }
 
 html,
@@ -16,12 +14,7 @@ body {
 
 body {
   min-height: 100vh;
-  background: radial-gradient(
-    ellipse at center,
-    #333 0%,
-    #171717 65%,
-    #090909 100%
-  );
+  background: radial-gradient(ellipse at center, #333 0%, #171717 65%, #090909 100%);
   color: #eee;
   font-family: Arial, sans-serif;
 }
@@ -63,7 +56,6 @@ button {
   background: #29231a;
   color: #f5dfaa;
   cursor: pointer;
-  transition: 0.2s;
 }
 
 button:hover:not(:disabled) {
@@ -71,7 +63,7 @@ button:hover:not(:disabled) {
 }
 
 button:disabled {
-  opacity: 0.35;
+  opacity: .35;
   cursor: default;
 }
 
@@ -105,8 +97,9 @@ button:disabled {
 }
 
 .page {
-  width: var(--page-width);
-  height: var(--page-height);
+  width: 430px !important;
+  height: 557px !important;
+  aspect-ratio: 21.59 / 27.94;
   background: var(--paper-color);
   color: #000;
   overflow: hidden;
@@ -118,8 +111,7 @@ button:disabled {
   height: 100%;
   padding: 0;
   overflow: hidden;
-  background: var(--paper-color);
-  color: #000;
+  background: #fff;
 }
 
 .page-fit {
